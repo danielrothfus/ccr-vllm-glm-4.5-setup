@@ -1,0 +1,47 @@
+{
+  "LOG": false,
+  "HOST": "127.0.0.1",
+  "PORT": 8000,
+  "transformers": [
+    {
+      "path": "/path/to/your/glm-4.5-air-disable-thinking-transformer.js"
+    }
+  ],
+  "Providers": [
+    {
+      "name": "local",
+      "api_base_url": "http://localhost:8080/v1/chat/completions",
+      "api_key": "none",
+      "models": [
+        "glm-4.5-air",
+        "glm-4.5-air-no-thinking"
+      ],
+      "transformer": {
+        "use": [
+          [
+            "sampling",
+            {
+              "_comment": "Using values described at https://z.ai/blog/glm-4.5. Claude Code sets temperature 0 for requests determining the conversation topic and 1 for serious requests. I'm not going to put in the effort to differentiate between these two request types, so I am setting it to the value that I think should help more with important requests.",
+              "temperature": 0.6,
+              "top_p": 1.0
+            }
+          ]
+        ],
+        "glm-4.5-air": {
+          "use": [
+            "reasoning"
+          ]
+        },
+        "glm-4.5-air-no-thinking": {
+          "use": [
+            "glm-4.5-air-disable-thinking"
+          ]
+        }
+      }
+    }
+  ],
+  "Router": {
+    "default": "local,glm-4.5-air-no-thinking",
+    "think": "local,glm-4.5-air"
+  }
+}
